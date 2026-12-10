@@ -28,7 +28,7 @@ jobs:
 
           xcodebuild \
             -project 3dsGamepadConnector.xcodeproj \
-            -target 3dsGamepadConnector \
+            -scheme 3dsGamepadConnector \
             -configuration Release \
             -sdk iphoneos \
             -derivedDataPath "$PWD/build" \
