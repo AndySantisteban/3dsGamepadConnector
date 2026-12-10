@@ -1,0 +1,61 @@
+
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - '3dsGamepadConnector/**'
+      - '3dsGamepadConnector.xcodeproj/**'
+      - '.github/workflows/build-ipa.yml'
+
+jobs:
+  build:
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build iOS application
+        run: |
+          set -euo pipefail
+
+          xcodebuild \
+            -project 3dsGamepadConnector.xcodeproj \
+            -target 3dsGamepadConnector \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$PWD/build" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            PRODUCT_BUNDLE_IDENTIFIER=com.andysantisteban.threedscontroller \
+            build
+
+      - name: Package IPA
+        run: |
+          set -euo pipefail
+
+          mkdir Payload
+
+          cp -R \
+            build/Build/Products/Release-iphoneos/3dsGamepadConnector.app \
+            Payload/
+
+          /usr/bin/ditto -c -k --sequesterRsrc \
+            Payload 3dsGamepadConnector.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3dsGamepadConnector-IPA
+          path: 3dsGamepadConnector.ipa
+          if-no-files-found: error
+          retention-days: 7
